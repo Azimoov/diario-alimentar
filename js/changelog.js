@@ -12,6 +12,15 @@
 // analisarPlato() em app.js".
 window.CHANGELOG = [
   {
+    versao: '17',
+    data: '2026-12-29',
+    titulo: 'Atalho para os coaches',
+    mudancas: [
+      'As áreas Treino e IA ganharam o botão "Abrir coaches", que leva aos coaches de treino, médico, fisioterapia e nutrição.',
+      'O botão só aparece para a conta de quem administra o app, porque a página dos coaches é particular.',
+    ],
+  },
+  {
     versao: '16',
     data: '2026-08-29',
     titulo: 'Trazer seus dados de outra IA',

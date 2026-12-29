@@ -3163,9 +3163,10 @@ window.App = (function () {
     if (!root) return;
     clear(root);
     const t = S.treino;
-    if (!t.perfil) { root.appendChild(trFormPerfil(null)); return; }
-    if (!t.plano) { root.appendChild(trCardMontar()); return; }
-    trRenderSemanaCorrente(root);
+    if (!t.perfil) root.appendChild(trFormPerfil(null));
+    else if (!t.plano) root.appendChild(trCardMontar());
+    else trRenderSemanaCorrente(root);
+    root.appendChild(renderCoachesCard());  // no fim: a semana vem primeiro
   }
 
   // formulário de perfil de treino; `existente` preenchido = modo edição
@@ -3742,12 +3743,42 @@ window.App = (function () {
     return card;
   }
 
+  // ---- atalho para os Coaches ----
+  // Os coaches moram numa página dentro do Claude, e não aqui, porque só lá a IA
+  // roda na ASSINATURA do dono (aqui ela é paga pela chave de API). A página é
+  // privada: para as outras contas o link não abriria, então o atalho segue a
+  // mesma permissão do cartão do Open Brain, decidida pelo servidor.
+  const COACHES_URL = 'https://claude.ai/artifact/G9fnywJuSsg1K5R4285jSo';
+  let coachesPode = null;  // promessa única por conta: a tela redesenha muito
+  let coachesConta = '';
+  function renderCoachesCard() {
+    const card = h('div', { class: 'card' }, [
+      h('h3', {}, '🩺 Seus coaches'),
+      h('p', { class: 'note' }, 'Treino, médico, fisioterapia e nutrição, com as suas referências e o seu Open Brain. Abre no Claude e usa a sua assinatura.'),
+      h('div', { class: 'btn-row' }, [
+        h('a', { class: 'btn primary', id: 'abrir-coaches', href: COACHES_URL, target: '_blank', rel: 'noopener', style: 'text-decoration:none' }, 'Abrir coaches'),
+      ]),
+    ]);
+    card.hidden = true;
+    if (!window.Auth.logado()) return card;
+    const conta = JSON.stringify(contaInfo());
+    if (!coachesPode || coachesConta !== conta) {
+      coachesConta = conta;
+      coachesPode = fetch(window.Auth.urlProxy('/openbrain/sync'), { method: 'GET', headers: window.Auth.cabecalhosProxy() })
+        .then(r => (r.ok ? r.json() : null)).then(st => !!st && st.permitido === true)
+        .catch(() => { coachesPode = null; return false; });
+    }
+    coachesPode.then((pode) => { card.hidden = !pode; });
+    return card;
+  }
+
   // ---- aba Conversa: perguntas pontuais, com o fio da conversa preservado ----
   let chatEnviando = false;
   function renderConversa() {
     const el = $('#tab-conversa');
     if (!el) return;
     clear(el);
+    el.appendChild(renderCoachesCard());
 
     const msgs = S.chat.mensagens;
     const card = h('div', { class: 'card' }, [

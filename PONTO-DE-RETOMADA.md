@@ -47,6 +47,14 @@ envio opcional de contexto para o **Open Brain**, desligado por padrão.
   Worker, pasta `fase2-proxy/`) — em produção, com as rotas de conta e o
   Open Brain ativos.
 
+## Coaches (29/12/2026)
+
+Treino, médico, fisioterapia e nutrição moram numa página particular dentro do
+Claude, não neste repositório: só lá a IA usa a assinatura do dono (aqui ela é
+paga por chave de API). O app tem só o atalho `renderCoachesCard()`, visível
+para quem o servidor autoriza em `OPENBRAIN_CONTAS`. A página lê o Open Brain,
+mas não o diário item a item nem os treinos registrados aqui.
+
 ## O que falta
 
 Nada bloqueando. Duas notas de manutenção, sem pressa:
